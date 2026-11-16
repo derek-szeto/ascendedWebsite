@@ -118,10 +118,7 @@
   isolation: isolate;
   overflow: hidden;
   border-top-color: rgba(92,203,138,.18);
-  background:
-    linear-gradient(rgba(92,203,138,.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(92,203,138,.025) 1px, transparent 1px),
-    var(--forest);
+  background: var(--forest);
   background-size: 54px 54px, 54px 54px, auto;
 }
 
@@ -133,7 +130,7 @@
   right: 0;
   top: 0;
   height: 3px;
-  background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--mint) 52%, transparent 88%);
+  background: var(--gold);
   opacity: .7;
 }
 
@@ -214,9 +211,9 @@
 .visuals { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .visuals i { position: absolute; display: block; }
 .visuals i:nth-child(1) { width: 20rem; height: 20rem; right: -8rem; top: -10rem; border: 1px solid rgba(92,203,138,.14); border-radius: 50%; box-shadow: 0 0 0 3rem rgba(92,203,138,.02); animation: footerOrbit 16s linear infinite; }
-.visuals i:nth-child(2) { left: -20%; top: 48%; width: 45%; height: 1px; background: linear-gradient(90deg, transparent, rgba(232,180,79,.4), rgba(92,203,138,.18), transparent); animation: footerScan 10s ease-in-out infinite; }
+.visuals i:nth-child(2) { left: -20%; top: 48%; width: 45%; height: 1px; background: rgba(232,180,79,.4); animation: footerScan 10s ease-in-out infinite; }
 .visuals i:nth-child(3) { right: 9%; top: 28%; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 7px rgba(232,180,79,.06), 0 0 20px rgba(232,180,79,.35); animation: footerNode 4s ease-in-out infinite; }
-.visuals b { position: absolute; left: 2%; bottom: -2rem; width: 4rem; height: 6rem; opacity: .2; clip-path: polygon(50% 0,90% 24%,100% 70%,52% 100%,8% 72%,0 28%); background: linear-gradient(135deg,rgba(255,255,255,.4),rgba(92,203,138,.12),rgba(232,180,79,.15)); border: 1px solid rgba(255,255,255,.25); animation: footerCrystal 11s ease-in-out infinite; }
+.visuals b { position: absolute; left: 2%; bottom: -2rem; width: 4rem; height: 6rem; opacity: .2; clip-path: polygon(50% 0,90% 24%,100% 70%,52% 100%,8% 72%,0 28%); background: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.25); animation: footerCrystal 11s ease-in-out infinite; }
 
 @keyframes footerOrbit { to { transform: rotate(360deg); } }
 @keyframes footerScan { 0%,15% { transform: translateX(0); opacity: 0; } 35%,70% { opacity: .8; } 90%,100% { transform: translateX(300%); opacity: 0; } }

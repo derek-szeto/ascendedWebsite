@@ -1,0 +1,7 @@
+.text { perspective: 900px; }
+.mask { display: inline-block; max-width: 100%; overflow: hidden; overflow: clip; padding: .06em 0 .18em; margin: -.06em 0 -.18em; vertical-align: baseline; }
+.line { display: block; }
+.content { display: inline-block; max-width: 100%; vertical-align: top; transform-origin: 50% 100%; backface-visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .content { transform: none !important; opacity: 1 !important; }
+}

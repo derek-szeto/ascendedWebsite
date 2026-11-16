@@ -1,6 +1,54 @@
-import { useId, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { forwardRef, useId, useLayoutEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
+import useMotionPreference from '../hooks/useMotionPreference';
 import styles from './CurriculumExplorer.module.css';
+
+const ease = [.22, 1, .36, 1];
+const panelVariants = {
+  enter: { opacity: 0, y: 6 },
+  visible: { opacity: 1, y: 0 },
+  leave: { opacity: 0, y: -4, transition: { duration: .13, ease } },
+};
+const topicVariants = {
+  enter: { opacity: 0, y: 10 },
+  visible: (index) => ({ opacity: 1, y: 0, transition: { duration: .42, delay: .035 * index, ease } }),
+};
+
+const SubjectContent = forwardRef(function SubjectContent({ subject, reduceMotion }, ref) {
+  const isPresent = useIsPresent();
+
+  return (
+    <motion.div
+      ref={ref}
+      className={styles.layout}
+      aria-hidden={!isPresent}
+      inert={!isPresent ? true : undefined}
+      variants={reduceMotion ? undefined : panelVariants}
+      initial={reduceMotion ? false : 'enter'}
+      animate={reduceMotion ? { opacity: 1, y: 0 } : 'visible'}
+      exit={reduceMotion ? { opacity: 0, transition: { duration: 0 } } : 'leave'}
+      transition={{ duration: reduceMotion ? 0 : .42, ease }}
+    >
+      <div className={styles.overview}>
+        <span className={styles.kicker}>{subject.short}</span>
+        <h3>{subject.title}</h3>
+        <p>{subject.body}</p>
+        {subject.audience && <p className={styles.audience}>{subject.audience}.</p>}
+      </div>
+      <div className={styles.topics}>
+        <h4>What we can work on</h4>
+        <ul>
+          {subject.materials.map(([title, detail], index) => (
+            <motion.li key={title} custom={index} variants={reduceMotion ? undefined : topicVariants} animate={reduceMotion ? { opacity: 1, y: 0 } : undefined} transition={reduceMotion ? { duration: 0 } : undefined}>
+              <h5>{title}</h5>
+              <p>{detail}</p>
+            </motion.li>
+          ))}
+        </ul>
+      </div>
+    </motion.div>
+  );
+});
 
 function SubjectIcon({ type }) {
   return (
@@ -14,9 +62,20 @@ function SubjectIcon({ type }) {
 
 export default function CurriculumExplorer({ subjects, applicationUrl }) {
   const [active, setActive] = useState(0);
+  const [panelHeight, setPanelHeight] = useState(null);
+  const contentRef = useRef(null);
   const id = useId();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMotionPreference();
   const subject = subjects[active];
+
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    const measure = () => setPanelHeight(content.getBoundingClientRect().height);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   const changeWithKeyboard = (event, index) => {
     let next;
@@ -38,31 +97,16 @@ export default function CurriculumExplorer({ subjects, applicationUrl }) {
           <button key={item.type} type="button" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel`} aria-selected={active === index} tabIndex={active === index ? 0 : -1} onClick={() => setActive(index)} onKeyDown={(event) => changeWithKeyboard(event, index)}>
             <span className={styles.tabIcon}><SubjectIcon type={item.type} /></span>
             {item.title}
+            {active === index && <motion.span className={styles.activeTab} layoutId={reduceMotion ? undefined : `${id}-active-tab`} transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 38 }} aria-hidden="true" />}
           </button>
         ))}
       </div>
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} tabIndex={0} className={styles.panel}>
-        <motion.div key={subject.type} className={styles.layout} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25 }}>
-          <div className={styles.overview}>
-            <span className={styles.kicker}>{subject.short}</span>
-            <h3>{subject.title}</h3>
-            <p>{subject.body}</p>
-            {subject.audience && <p className={styles.audience}>{subject.audience}.</p>}
-            <div className={styles.note}>
-              <svg aria-hidden="true" className={styles.noteMark} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M5.6 18.4 18.4 5.6" /></svg>
-              <p>Start where you are.<br />Choose the topics you want to strengthen with your tutor.</p>
-            </div>
-          </div>
-          <div className={styles.topics}>
-            <h4>What we can work on</h4>
-            <ul>
-              {subject.materials.map(([title, detail]) => (
-                <li key={title}>
-                  <h5>{title}</h5>
-                  <p>{detail}</p>
-                </li>
-              ))}
-            </ul>
+        <motion.div className={styles.panelStage} animate={{ height: panelHeight ?? 'auto' }} initial={false} transition={{ duration: reduceMotion ? 0 : .4, ease }}>
+          <div ref={contentRef} className={styles.panelContent}>
+            <AnimatePresence initial={false} mode="popLayout">
+              <SubjectContent key={subject.type} subject={subject} reduceMotion={reduceMotion} />
+            </AnimatePresence>
           </div>
         </motion.div>
       </div>

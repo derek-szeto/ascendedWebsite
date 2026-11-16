@@ -1,4 +1,5 @@
 import AboutPrinciples from '../components/AboutPrinciples';
+import AboutImpact from '../components/AboutImpact';
 import TeamProfile from '../components/TeamProfile';
 import { motion } from 'framer-motion';
 import Marquee from '../components/Marquee';
@@ -19,7 +20,6 @@ const roles = {
   'Derek Szeto': 'Co-Founder · Lead Developer',
   'Rishabh Dalal': 'Co-Founder · Curriculum & Community Outreach',
   'Vedsai Maddu': 'Co-Founder · Curriculum & Community Outreach',
-  'Miles Mantasoot': 'Co-Founder · Social Media & Graphic Design',
   'Dhruv Dayeneni': 'Tutor & Incoming Director',
   'Martin Choi': 'Tutor & Web-Developer',
   'Avanish Rajesh': 'Marketing Director & Tutor',
@@ -105,6 +105,7 @@ export default function About() {
               </motion.p>
             ))}
 
+            <AboutImpact className={styles.impactStats} />
             <AboutPrinciples />
 
             {/* Team grid */}
@@ -120,6 +121,7 @@ export default function About() {
               <span>Student-led team</span>
               <strong>The people moving it forward.</strong>
             </motion.div>
+            <div className={styles.teamGroups}>
             {[
               { title: 'Co-founders', members: founders, gridClass: styles.founderGrid },
               { title: 'Team members', members: otherMembers, gridClass: styles.memberGrid },
@@ -171,6 +173,7 @@ export default function About() {
                 </div>
               </section>
             ))}
+            </div>
         </div>
       </div>
     </div>

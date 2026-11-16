@@ -1,0 +1,21 @@
+.backdrop { position: absolute; inset: 0; z-index: 1; overflow: hidden; contain: paint; pointer-events: none; }
+.foldPose { position: absolute; width: 66%; height: 135%; right: -12%; top: -20%; transform: rotate(-14deg) scale(1.06); opacity: .72; transition: transform 1.2s cubic-bezier(.22,1,.36,1), opacity .8s ease; }
+.foldDrift { position: absolute; inset: 0; animation: foldBreath 11s ease-in-out infinite; }
+.foldDrift img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity .8s ease; }
+.paper { opacity: 0; }
+.edgeFold { position: absolute; left: -5%; bottom: -13%; width: 37%; height: 21%; background: #24573c; clip-path: polygon(0 57%, 100% 0, 73% 100%, 0 100%); opacity: .32; transform-origin: 0 100%; animation: edgeBreathe 11s ease-in-out infinite; transition: background-color .8s ease, opacity .8s ease; }
+.backdrop[data-scene='1'] .foldPose { transform: rotate(12deg) scale(1.08); opacity: .95; }
+.backdrop[data-scene='1'] .forest { opacity: 0; }
+.backdrop[data-scene='1'] .paper { opacity: 1; }
+.backdrop[data-scene='1'] .edgeFold { background: #d5b365; opacity: .35; }
+.backdrop[data-scene='2'] .foldPose { transform: translate3d(8%, 6%, 0) rotate(-23deg) scale(1.17); opacity: .24; }
+.backdrop[data-scene='2'] .edgeFold { opacity: .12; }
+.backdrop[data-moving='false'] * { animation-play-state: paused; }
+@keyframes foldBreath { 0%,100% { transform: translate3d(0,0,0) rotate(-.7deg); } 50% { transform: translate3d(-12px,-22px,0) rotate(1.4deg); } }
+@keyframes edgeBreathe { 0%,100% { transform: rotate(-1deg); } 50% { transform: rotate(2deg); } }
+@media (max-width: 760px) {
+  .foldPose { width: 130%; height: 83%; right: -46%; top: 23%; opacity: .5; }
+  .backdrop[data-scene='1'] .foldPose { opacity: .65; }
+  .edgeFold { width: 60%; height: 15%; opacity: .2; }
+}
+@media (prefers-reduced-motion: reduce) { .backdrop * { animation: none; transition: none; } }

@@ -1,21 +1,29 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollProgress from './components/ScrollProgress';
 import BackToTop from './components/BackToTop';
 import RouteDecor from './components/RouteDecor';
 import useTabTitle from './hooks/useTabTitle';
-import Home from './pages/Home';
-import About from './pages/About';
-import Privacy from './pages/Privacy';
-import Store from './pages/Store';
+import useMotionPreference from './hooks/useMotionPreference';
+const Home = lazy(() => import('./pages/Home'));
+const About = lazy(() => import('./pages/About'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Store = lazy(() => import('./pages/Store'));
+
+const PAGE_TITLES = {
+  '/': 'Home | Ascend-Ed',
+  '/store': 'Store | Ascend-Ed',
+  '/about': 'About | Ascend-Ed',
+  '/privacy': 'Privacy | Ascend-Ed',
+};
 
 const pageVariants = {
   initial: { opacity: 0 },
-  enter: { opacity: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
-  exit: { opacity: 0, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } },
+  enter: { opacity: 1, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } },
+  exit: { opacity: 0, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } },
 };
 
 const reducedPageVariants = {
@@ -108,6 +116,7 @@ function AnimatedRoutes() {
         style={{ flex: 1, position: 'relative', isolation: 'isolate' }}
       >
         <RouteDecor />
+        <Suspense fallback={<div style={{ minHeight: '100svh' }} aria-busy="true" aria-label="Loading page" />}>
         <Routes location={location}>
           <Route path="/" element={<Home />} />
           <Route path="/issue" element={<Navigate to="/#issue" replace />} />
@@ -120,13 +129,17 @@ function AnimatedRoutes() {
           <Route path="/about" element={<About />} />
         </Routes>
         <ScrollToLocation location={location} />
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   );
 }
 
 function AppLayout() {
-  useTabTitle('Come back — Ascend-Ed 🌿');
+  const reduceMotion = useMotionPreference();
+  const { pathname } = useLocation();
+  const pagePath = pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  useTabTitle(PAGE_TITLES[pagePath] || PAGE_TITLES['/']);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -143,13 +156,13 @@ function AppLayout() {
     return () => document.removeEventListener('click', handleSectionLink);
   }, [navigate]);
   return (
-    <>
+    <MotionConfig reducedMotion={reduceMotion ? 'always' : 'never'} transition={{ duration: .6, ease: [.22, 1, .36, 1] }}>
       <ScrollProgress />
       <Navbar />
       <AnimatedRoutes />
       <Footer />
       <BackToTop />
-    </>
+    </MotionConfig>
   );
 }
 

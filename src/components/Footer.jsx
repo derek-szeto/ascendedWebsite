@@ -23,11 +23,11 @@ export default function Footer() {
         <div className={styles.right}>
           <span className={styles.columnLabel}>Start a conversation</span>
           <a href="mailto:future.ascended@gmail.com" className={styles.email}>future.ascended@gmail.com</a>
-          <span className={styles.contactNote}>Questions, partnerships, or ideas—we&apos;d like to hear them.</span>
+          <span className={styles.contactNote}></span>
         </div>
       </div>
       <div className={styles.bottomBar}>
-        <span className={styles.bottomLeft}>© 2026 Ascend-Ed · Nonprofit initiative · Illinois</span>
+        <span className={styles.bottomLeft}>© 2026 Ascend-Ed · Illinois</span>
         <NavLink to="/privacy" className={styles.bottomLink}>Privacy Policy</NavLink>
       </div>
     </footer>

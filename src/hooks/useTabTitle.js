@@ -1,15 +1,7 @@
 import { useEffect } from 'react';
 
-export default function useTabTitle(awayMessage) {
+export default function useTabTitle(title) {
   useEffect(() => {
-    const original = document.title;
-    const onVisibility = () => {
-      document.title = document.hidden ? awayMessage : original;
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
-      document.title = original;
-    };
-  }, [awayMessage]);
+    document.title = title;
+  }, [title]);
 }

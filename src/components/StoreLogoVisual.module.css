@@ -1,0 +1,9 @@
+.figure { position: relative; width: 100%; min-width: 0; margin: 0; }
+.stage { position: relative; width: 100%; height: clamp(24rem, 37vw, 35rem); }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.canvas { z-index: 1; opacity: 0; }
+.figure[data-logo-state="ready"] .canvas { opacity: 1; }
+.canvas > div { width: 100% !important; height: 100% !important; }
+.canvas canvas { display: block; width: 100% !important; height: 100% !important; touch-action: pan-y !important; }
+@media (max-width: 760px) { .stage { height: 21rem; } }
+@media (prefers-reduced-motion: reduce) { .canvas { transition: none !important; } }

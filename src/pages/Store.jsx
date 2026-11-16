@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import useTabTitle from '../hooks/useTabTitle';
+import { AnimatePresence, motion, useInView } from 'framer-motion';
+import MotionText from '../components/MotionText';
+import StoreExperience from '../components/StoreExperience';
+import StoreNatureJourney from '../components/StoreNatureJourney';
+import StoreCollectionIntro from '../components/StoreCollectionIntro';
+import useMotionPreference from '../hooks/useMotionPreference';
 import sunShirtFront from '../assets/sunShirtFront.png';
 import sunShirtBack from '../assets/sunShirtBack.png';
 import sunShirtFrontBack from '../assets/sunShirtNew.png';
@@ -12,6 +16,7 @@ import hoodieFront from '../assets/hoodie_front.png';
 import hoodieFrontBack from '../assets/hoodie_front_back.png';
 import hoodieBack from '../assets/hoodie_back.png';
 import { storeProducts } from '../data/storeProducts';
+import { STORE_MAINTENANCE_MESSAGE, STORE_UNDER_MAINTENANCE } from '../data/storeStatus';
 import styles from './Store.module.css';
 
 const PRODUCT_GALLERIES = {
@@ -40,6 +45,11 @@ const PRODUCTS = storeProducts.map((product) => ({
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const STORE_SLOGANS = ['Bridge the gap', 'Ascend together', 'Education elevates everyone', 'Wear the mission'];
+const IMPACT_AREAS = [
+  { id: 'technology', title: 'Technology', description: 'Devices and digital tools that expand access to learning.' },
+  { id: 'supplies', title: 'School supplies', description: 'Books, notebooks, and everyday classroom essentials.' },
+  { id: 'community', title: 'Community', description: 'Local classes, shared spaces, and support for students.' },
+];
 
 function BagIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1 12H6l-1-12Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>;
@@ -51,7 +61,7 @@ function ProductViewer({ product, activeImage, setActiveImage, onClose, restoreF
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [closing, setClosing] = useState(false);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMotionPreference();
   const gallery = product.gallery;
   const image = gallery[activeImage];
   const viewName = image.label.split(', ').at(-1);
@@ -148,7 +158,6 @@ function ProductViewer({ product, activeImage, setActiveImage, onClose, restoreF
             {gallery.map((view, index) => (
               <button key={view.label} type="button" className={`${styles.viewerThumbnail} ${index === activeImage ? styles.viewerThumbnailActive : ''}`} onClick={() => selectView(index)} aria-label={`Show ${view.label}`} aria-pressed={index === activeImage}>
                 <span style={{ backgroundImage: `url(${view.src})`, backgroundPosition: view.position, backgroundSize: view.size, backgroundColor: view.backgroundColor }} />
-                <small>{view.label.split(', ').at(-1)}</small>
               </button>
             ))}
           </div>
@@ -166,6 +175,9 @@ function ProductViewer({ product, activeImage, setActiveImage, onClose, restoreF
 }
 
 function ProductCard({ product, index, onAdd }) {
+  const cardRef = useRef(null);
+  const cardVisible = useInView(cardRef, { amount: .1 });
+  const addedTimeout = useRef(null);
   const imageButtonRef = useRef(null);
   const previewDelayRef = useRef(null);
   const previewIntervalRef = useRef(null);
@@ -178,7 +190,7 @@ function ProductCard({ product, index, onAdd }) {
   const [added, setAdded] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [viewerOpen, setViewerOpen] = useState(false);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMotionPreference();
   const gallery = product.gallery;
 
   const stopPreview = useCallback(() => {
@@ -188,7 +200,17 @@ function ProductCard({ product, index, onAdd }) {
     previewIntervalRef.current = null;
   }, []);
 
-  useEffect(() => () => stopPreview(), [stopPreview]);
+  useEffect(() => {
+    if (reducedMotion || viewerOpen || !cardVisible) stopPreview();
+    const onVisibility = () => { if (document.hidden) stopPreview(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      stopPreview();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [stopPreview, reducedMotion, viewerOpen, cardVisible]);
+
+  useEffect(() => () => window.clearTimeout(addedTimeout.current), []);
 
   const startPreview = (event) => {
     if (event.pointerType !== 'mouse' || gallery.length < 2 || viewerOpen || reducedMotion) return;
@@ -209,11 +231,12 @@ function ProductCard({ product, index, onAdd }) {
   const addItem = () => {
     onAdd(product, size);
     setAdded(true);
-    window.setTimeout(() => setAdded(false), 1300);
+    window.clearTimeout(addedTimeout.current);
+    addedTimeout.current = window.setTimeout(() => setAdded(false), 1300);
   };
 
   return (<>
-    <motion.article className={styles.productCard} initial={reducedMotion ? false : { opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .12 }} transition={{ duration: .65, delay: reducedMotion ? 0 : index * .1, ease: [0.22, 1, 0.36, 1] }}>
+    <motion.article ref={cardRef} className={styles.productCard} initial={reducedMotion ? false : { opacity: 0, y: 36, scale: .985 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: .12 }} transition={{ duration: reducedMotion ? 0 : .8, delay: reducedMotion ? 0 : index * .1, ease: [0.22, 1, 0.36, 1] }}>
       <div className={`${styles.productVisual} ${gallery.length > 1 ? styles.hasGallery : ''}`} onPointerEnter={startPreview} onPointerLeave={stopPreview} onFocusCapture={stopPreview}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.button
@@ -224,9 +247,9 @@ function ProductCard({ product, index, onAdd }) {
             style={{ backgroundImage: `url(${gallery[activeImage].src})`, backgroundPosition: gallery[activeImage].position, backgroundSize: gallery[activeImage].size, backgroundColor: gallery[activeImage].backgroundColor }}
             aria-label={`Zoom in on ${gallery[activeImage].label}`}
             onClick={() => { stopPreview(); setViewerOpen(true); }}
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, rotateY: 12, x: 12 }}
-            animate={{ opacity: 1, rotateY: 0, x: 0 }}
-            exit={reducedMotion ? { opacity: 1 } : { opacity: 0, rotateY: -12, x: -12 }}
+            initial={reducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: reducedMotion ? 0 : .32, ease: [0.22, 1, 0.36, 1] }}
           />
         </AnimatePresence>
@@ -239,7 +262,7 @@ function ProductCard({ product, index, onAdd }) {
         </div>}
       </div>
       <div className={styles.productBody}>
-        <span className={styles.productType}>{product.id === 'steady-hoodie' ? 'Hoodie' : 'Shirt'}</span>
+        <span className={styles.productType}><span aria-hidden="true">0{index + 1}</span>{product.id === 'steady-hoodie' ? 'Hoodie' : 'Shirt'}</span>
         <div className={styles.productHeading}>
           <h3>{product.name}</h3>
           <div className={styles.price}><strong>{money.format(product.price)}</strong></div>
@@ -267,8 +290,9 @@ function ProductCard({ product, index, onAdd }) {
 }
 
 export default function Store() {
-  const reducedMotion = useReducedMotion();
-  useTabTitle('Store | Ascend-Ed');
+  const reducedMotion = useMotionPreference();
+  const marqueeRef = useRef(null);
+  const marqueeVisible = useInView(marqueeRef);
   const checkoutLock = useRef(false);
   const confirmationRef = useRef(null);
   const [cart, setCart] = useState(() => {
@@ -358,6 +382,7 @@ export default function Store() {
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const addToCart = (product, size) => {
+    if (STORE_UNDER_MAINTENANCE) return;
     const key = `${product.id}-${size}`;
     setCart((current) => {
       const existing = current.find((item) => item.key === key);
@@ -373,6 +398,10 @@ export default function Store() {
     .filter((item) => item.quantity > 0));
 
   const beginCheckout = async () => {
+    if (STORE_UNDER_MAINTENANCE) {
+      setCheckoutError(STORE_MAINTENANCE_MESSAGE);
+      return;
+    }
     if (!cart.length || checkoutLock.current) return;
     checkoutLock.current = true;
     setIsCheckingOut(true);
@@ -403,70 +432,68 @@ export default function Store() {
   return (
     <>
     <main className={styles.page}>
-      <section className={styles.welcome} aria-labelledby="store-title">
-        <div className={styles.welcomeMain}>
-          <motion.div className={styles.welcomeCopy} initial={reducedMotion ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, ease: [0.22, 1, 0.36, 1] }}>
-            <span className={styles.kicker}>Ascend-Ed Store</span>
-            <h1 id="store-title">Wear what you <em>stand for.</em></h1>
-          </motion.div>
-          <motion.aside className={styles.welcomeNote} aria-label="Store mission" initial={reducedMotion ? false : { opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .18, ease: [0.22, 1, 0.36, 1] }}>
-            <p><strong>Style with a purpose.</strong> Student-designed essentials that turn everyday style into support for education access.</p>
-            <a className={styles.heroCta} href="#collection">EXPLORE THE COLLECTION <span aria-hidden="true">↓</span></a>
-          </motion.aside>
-        </div>
-        <div className={styles.welcomeBottom} aria-hidden="true" />
-        <span className={styles.welcomeTriangle} aria-hidden="true" />
-      </section>
+      <StoreExperience />
 
-      <div className={styles.missionMarquee} aria-hidden="true">
-        <div className={styles.marqueeTrack}>
+      <div ref={marqueeRef} className={styles.missionMarquee} aria-hidden="true">
+        <div className={styles.marqueeTrack} style={{ animationPlayState: marqueeVisible && !reducedMotion ? 'running' : 'paused' }}>
           {[0, 1, 2, 3].map((copy) => <div className={styles.marqueeSet} key={copy}>{STORE_SLOGANS.map((slogan) => <span key={slogan}>{slogan}<i>✦</i></span>)}</div>)}
         </div>
       </div>
 
-      <section className={styles.shop} id="collection" aria-labelledby="shop-title">
-        <motion.header className={styles.shopHeader} initial={reducedMotion ? false : { opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .4 }} transition={{ duration: .65 }}>
-          <div><h2 id="shop-title">Find your piece.</h2></div>
-          <button className={styles.cartButton} type="button" onClick={() => setCartOpen(true)} aria-label={`Open cart with ${itemCount} items`}>
-            <BagIcon /><span className={styles.cartButtonCopy}><small>Your cart</small><strong>{itemCount ? `${itemCount} item${itemCount === 1 ? '' : 's'}` : 'Start shopping'}</strong></span><b>{itemCount}</b>
-          </button>
-        </motion.header>
-        <motion.div className={styles.shopIntro} initial={reducedMotion ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .55, delay: .08 }}><p>Wear the mission. Choose a style and size. Local delivery or pickup is free.</p></motion.div>
-        <div className={styles.productGrid}>{PRODUCTS.map((product, index) => <ProductCard key={product.id} product={product} index={index} onAdd={addToCart} />)}</div>
+      <StoreCollectionIntro />
 
-        <motion.div className={styles.impactBand} initial={reducedMotion ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .35 }} transition={{ duration: .65 }}>
-          <div className={styles.impactCopy}>
-            <strong>Good things grow when we move together.</strong>
-            <p>Every purchase helps support Ascend-Ed’s education programs and community work.</p>
+      <section className={styles.shop} id="collection" aria-labelledby="shop-title">
+        <div className={styles.catalogNature}><StoreNatureJourney theme="paper" ambient /></div>
+        <motion.header className={styles.shopHeader} initial={reducedMotion ? false : { opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .4 }} transition={{ duration: reducedMotion ? 0 : .65 }}>
+          <div><MotionText as="h2" id="shop-title" inView lines={['Find your piece.']} /></div>
+          {!STORE_UNDER_MAINTENANCE && <button className={styles.cartButton} type="button" onClick={() => setCartOpen(true)} aria-label={`Open cart with ${itemCount} items`}>
+            <BagIcon /><span className={styles.cartButtonCopy}><small>Your cart</small><strong>{itemCount ? `${itemCount} item${itemCount === 1 ? '' : 's'}` : 'Start shopping'}</strong></span><b>{itemCount}</b>
+          </button>}
+        </motion.header>
+        <motion.div className={styles.shopIntro} initial={reducedMotion ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: reducedMotion ? 0 : .55, delay: reducedMotion ? 0 : .08 }}><p>{STORE_UNDER_MAINTENANCE ? 'Our collection is temporarily unavailable while we update the store.' : 'Wear the mission. Choose a style and size. Local delivery or pickup is free.'}</p></motion.div>
+        <div className={styles.catalogGate} data-store-maintenance={STORE_UNDER_MAINTENANCE}>
+          <div className={`${styles.productGrid} ${STORE_UNDER_MAINTENANCE ? styles.catalogPreview : ''}`} inert={STORE_UNDER_MAINTENANCE || undefined} aria-hidden={STORE_UNDER_MAINTENANCE || undefined}>
+            {PRODUCTS.map((product, index) => <ProductCard key={product.id} product={product} index={index} onAdd={addToCart} />)}
           </div>
-          <div className={styles.impactEmblem} aria-hidden="true">
-            <svg viewBox="0 0 220 220" fill="none">
-              <circle className={styles.impactRing} cx="110" cy="110" r="96" stroke="currentColor" strokeOpacity=".26" />
-              <circle className={styles.impactRingInner} cx="110" cy="110" r="78" stroke="currentColor" strokeOpacity=".18" />
-              <g className={styles.impactPlant}>
-                <path d="M110 165V103" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                <path className={styles.impactLeafLeft} d="M109 126c-25 0-39-16-40-42 26 2 40 16 40 42Z" fill="currentColor" fillOpacity=".72" />
-                <path className={styles.impactLeafRight} d="M111 109c0-29 15-47 42-51-1 30-15 47-42 51Z" fill="currentColor" />
-                <circle cx="110" cy="116" r="17" fill="#e9d596" />
-                <g className={styles.impactEyes} fill="#174634">
-                  <ellipse cx="104" cy="112" rx="1.6" ry="2.3" />
-                  <ellipse cx="116" cy="112" rx="1.6" ry="2.3" />
-                </g>
-                <path d="M103 120c3.5 5 10.5 5 14 0" stroke="#174634" strokeWidth="2.4" strokeLinecap="round" />
-              </g>
-              <path d="M84 166h52" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-              <circle className={styles.impactSpark} cx="54" cy="68" r="3" fill="currentColor" />
-              <circle className={styles.impactSpark} cx="170" cy="142" r="3" fill="currentColor" />
-            </svg>
-          </div>
-        </motion.div>
+          {STORE_UNDER_MAINTENANCE && (
+            <div className={styles.maintenanceOverlay}>
+              <div className={styles.maintenanceMessage} role="status" aria-labelledby="store-maintenance-title">
+                <span className={styles.maintenanceIcon} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></svg></span>
+                <span className={styles.maintenanceEyebrow}>Temporarily paused</span>
+                <h3 id="store-maintenance-title">Store under maintenance.</h3>
+                <p>Products and checkout are temporarily unavailable. Please check back soon.</p>
+                <a href="/#programs">Explore our programs <span aria-hidden="true">&rarr;</span></a>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <motion.section className={styles.impactBand} aria-labelledby="impact-title" initial={reducedMotion ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .15 }} transition={{ duration: .65 }}>
+          <header className={styles.impactHeader}>
+            <h2 id="impact-title">Where your money goes.</h2>
+            <p className={styles.impactIntro}>Every purchase helps support education access in Illinois.</p>
+          </header>
+          <ul className={styles.impactAreas}>
+            {IMPACT_AREAS.map((area, index) => (
+              <motion.li key={area.id} className={styles.impactArea} initial={reducedMotion ? false : { opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .5, delay: reducedMotion ? 0 : index * .1 }}>
+                <h3>{area.title}</h3>
+                <p>{area.description}</p>
+              </motion.li>
+            ))}
+          </ul>
+          <nav className={styles.impactActions} aria-label="Learn more about Ascend-Ed">
+            <a className={styles.impactButton} href="/#issue">Learn the issue <span aria-hidden="true">↗</span></a>
+            <a className={styles.impactButton} href="/#classes">See community classes <span aria-hidden="true">↗</span></a>
+            <a className={styles.impactButton} href="/#programs">Explore programs <span aria-hidden="true">↗</span></a>
+          </nav>
+        </motion.section>
       </section>
 
       </main>
       {createPortal(<>
-      <button className={`${styles.floatingCart} ${itemCount ? styles.hasItems : styles.emptyCart}`} type="button" onClick={() => setCartOpen(true)} aria-label={`Open cart with ${itemCount} items`}>
+      {!STORE_UNDER_MAINTENANCE && <button className={`${styles.floatingCart} ${itemCount ? styles.hasItems : styles.emptyCart}`} type="button" onClick={() => setCartOpen(true)} aria-label={`Open cart with ${itemCount} items`}>
         <span className={styles.bagIcon}><BagIcon />{itemCount > 0 && <b>{itemCount}</b>}</span><span className={styles.floatingCartCopy}><small>Your bag</small><strong>{money.format(subtotal)}</strong></span>
-      </button>
+      </button>}
 
       <div className={`${styles.backdrop} ${cartOpen ? styles.visible : ''}`} onClick={() => setCartOpen(false)} aria-hidden={!cartOpen} />
       <aside className={`${styles.cartDrawer} ${cartOpen ? styles.open : ''}`} aria-hidden={!cartOpen} inert={!cartOpen} aria-label="Shopping cart">
@@ -498,8 +525,8 @@ export default function Store() {
           <div><span>Subtotal</span><strong>{money.format(subtotal)}</strong></div>
           <div><span>Local delivery / pickup</span><strong>Free</strong></div>
           {checkoutError && <p className={styles.checkoutError} role="alert">{checkoutError}</p>}
-          <button className={styles.checkoutButton} type="button" onClick={beginCheckout} disabled={isCheckingOut} aria-busy={isCheckingOut}><span>{isCheckingOut ? 'Opening secure checkout…' : 'Secure checkout'}</span><strong>{money.format(subtotal)}</strong></button>
-          <small>Payment and contact details are completed securely on Stripe.</small>
+          <button className={styles.checkoutButton} type="button" onClick={beginCheckout} disabled={STORE_UNDER_MAINTENANCE || isCheckingOut} aria-busy={isCheckingOut}><span>{STORE_UNDER_MAINTENANCE ? 'Checkout paused' : isCheckingOut ? 'Opening secure checkout…' : 'Secure checkout'}</span><strong>{money.format(subtotal)}</strong></button>
+          <small>{STORE_UNDER_MAINTENANCE ? STORE_MAINTENANCE_MESSAGE : 'Payment and contact details are completed securely on Stripe.'}</small>
         </footer>}
       </aside>
 

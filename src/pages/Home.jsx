@@ -2,12 +2,16 @@ import LearningGraphic from '../components/LearningGraphic';
 import { DONATE_URL, INSTAGRAM_URL } from '../data/siteLinks';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import Marquee from '../components/Marquee';
 import TypewriterText from '../components/TypewriterText';
+import Counter from '../components/Counter';
 import HomePrograms from '../components/HomePrograms';
 import HomeAbout from '../components/HomeAbout';
 import CommunityClasses from './CommunityClasses';
+import MotionText from '../components/MotionText';
+import MotionSurface from '../components/MotionSurface';
+import useMotionPreference from '../hooks/useMotionPreference';
 import styles from './Home.module.css';
 
 
@@ -20,18 +24,25 @@ const heroStats = [
 */
 
 const issueStats = [
-  { n: '$12K', d: 'Per-student spending gap between the wealthiest and lowest-funded districts in Cook County' },
-  { n: '63%', d: 'Illinois districts funded below 90% of what the state says they need' },
-  { n: '49.7%', d: 'Illinois public school students classified as low-income' },
-  { n: '<33%', d: 'Students reading at grade level in the most underfunded Illinois districts' },
-  { n: '40.8%', d: 'Chronic absenteeism rate in the most underfunded Illinois schools' },
-  { n: '2034', d: 'Projected year for full equitable state funding if current legislative increases hold' },
+  { n: '$12K', counter: { to: 12, prefix: '$', suffix: 'K' }, d: 'Per-student spending gap between the wealthiest and lowest-funded districts in Cook County' },
+  { n: '63%', counter: { to: 63, suffix: '%' }, d: 'Illinois districts funded below 90% of what the state says they need' },
+  { n: '49.7%', counter: { to: 49.7, suffix: '%', decimals: 1 }, d: 'Illinois public school students classified as low-income' },
+  { n: '<33%', counter: { to: 33, prefix: '<', suffix: '%' }, d: 'Students reading at grade level in the most underfunded Illinois districts' },
+  { n: '40.8%', counter: { to: 40.8, suffix: '%', decimals: 1 }, d: 'Chronic absenteeism rate in the most underfunded Illinois schools' },
+  { n: '2034', counter: { to: 2034, useGrouping: false }, d: 'Projected year for full equitable state funding if current legislative increases hold' },
 ];
 
 const classSubjects = [
   { label: 'Math', icon: 'math', summary: 'Confidence, foundations, and problem solving' },
   { label: 'Computer Science', icon: 'code', summary: 'Coding fundamentals and creative projects' },
   { label: 'Test Prep', icon: 'test', summary: 'SAT/ACT prep recommended for eighth graders and high school students' },
+];
+
+const botanicalPaths = [
+  'M22 210C34 136 69 72 137 18',
+  'M58 115C25 111 14 84 13 62c30 4 49 20 45 53Z',
+  'M84 78C71 47 89 22 110 9c12 28 4 53-26 69Z',
+  'M108 50c20-25 49-21 67-8-18 25-42 31-67 8Z',
 ];
 
 const classFaqs = [
@@ -90,7 +101,7 @@ function SubjectIcon({ type }) {
 export default function Home() {
   const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState(0);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMotionPreference();
   const issueRef = useRef(null);
   const { scrollYProgress: issueScrollProgress } = useScroll({ target: issueRef, offset: ['start end', 'end start'] });
   const issueTrailX = useTransform(issueScrollProgress, [0, 1], ['14%', '-12%']);
@@ -101,54 +112,34 @@ export default function Home() {
       <div className={styles.combinedHero}>
       <section className={styles.communityHero}>
         <div className={styles.heroPattern} aria-hidden />
-        <motion.div
-          className={styles.heroLearningPath}
-          aria-hidden
-          initial={reduceMotion ? false : { opacity: 0 }}
-          animate={reduceMotion ? undefined : { opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <span />
-          <span />
-          <span />
-        </motion.div>
-        <div className={styles.heroSparkField} aria-hidden>
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-        <svg className={styles.heroLeaf} viewBox="0 0 180 220" fill="none" aria-hidden>
-          <path d="M22 210C34 136 69 72 137 18" />
-          <path d="M58 115C25 111 14 84 13 62c30 4 49 20 45 53Z" />
-          <path d="M84 78C71 47 89 22 110 9c12 28 4 53-26 69Z" />
-          <path d="M108 50c20-25 49-21 67-8-18 25-42 31-67 8Z" />
-        </svg>
-        <svg className={styles.heroLeafAlt} viewBox="0 0 180 220" fill="none" aria-hidden>
-          <path d="M22 210C34 136 69 72 137 18" />
-          <path d="M58 115C25 111 14 84 13 62c30 4 49 20 45 53Z" />
-          <path d="M84 78C71 47 89 22 110 9c12 28 4 53-26 69Z" />
-          <path d="M108 50c20-25 49-21 67-8-18 25-42 31-67 8Z" />
-        </svg>
-        <div className={styles.heroOrbit} aria-hidden><span /><span /><span /></div>
+        <div className={styles.heroLearningPath} aria-hidden="true" />
+        {[styles.heroLeaf, styles.heroLeafAlt].map((className, branchIndex) => (
+          <svg key={className} className={className} viewBox="0 0 180 220" fill="none" aria-hidden="true">
+            {botanicalPaths.map((path, index) => (
+              <motion.path key={path} d={path} initial={reduceMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduceMotion ? 0 : 1.5, delay: reduceMotion ? 0 : .2 + branchIndex * .15 + index * .1, ease: [.22, 1, .36, 1] }} />
+            ))}
+          </svg>
+        ))}
+        <div className={styles.heroOrbit} aria-hidden="true" />
 
         <div className={styles.communityHeroInner}>
-          <motion.div className={styles.communityHeroCopy} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}>
-            <span className={styles.communityEyebrow}>Our programs · Community Classes</span>
-            <h1>
-              <span className={styles.communityTitleLine}>Free tutoring</span>
-              <span className={styles.communityTitleLine}>for <em>K–12</em></span>
-              <span className={styles.communityTitleLine}><em>students.</em></span>
-            </h1>
-            <p>A welcoming place to learn, ask questions, and build confidence—led by student volunteers and made easier for families to reach.</p>
-            <div className={styles.heroActions}>
+          <div className={styles.communityHeroCopy}>
+            <motion.span className={styles.communityEyebrow} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55 }}>Our programs · Community Classes</motion.span>
+            <MotionText as="h1" delay={.08} lines={[
+              <span className={styles.communityTitleLine}>Free tutoring</span>,
+              <span className={`${styles.communityTitleLine} ${styles.titleSecond}`}>for <em>K–12</em></span>,
+              <span className={`${styles.communityTitleLine} ${styles.titleThird}`}><em>students.</em></span>,
+            ]} />
+            <motion.p initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65, delay: .32 }}>A welcoming place to learn, ask questions, and build confidence—led by student volunteers and made easier for families to reach.</motion.p>
+            <motion.div className={styles.heroActions} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65, delay: .44 }}>
               <Link to="/#register" className={`${styles.heroEnroll} cta-glow`}>Register for classes <span aria-hidden>&rarr;</span></Link>
               <button className={styles.heroDetails} onClick={() => navigate('/#classes')}>See Community Classes</button>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
 
-          <LearningGraphic subjects={classSubjects} Icon={SubjectIcon} />
+          <MotionSurface className={styles.learningSurface} strength={2.5} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .8, delay: .2 }}>
+            <LearningGraphic subjects={classSubjects} Icon={SubjectIcon} />
+          </MotionSurface>
         </div>
         <div className={styles.communityHeroCut} aria-hidden />
       </section>
@@ -165,11 +156,11 @@ export default function Home() {
           <span className={styles.missionBridgeEyebrow}>
             <TypewriterText text="Illinois & Greater Chicago Area" delay={0.35} speed={52} />
           </span>
-          <h2>
-            <span className={styles.missionHeadlineLine}>Where you grow up</span>
-            <span className={styles.missionHeadlineLine}>shouldn&rsquo;t decide</span>
-            <span className={styles.missionHeadlineLine}>what you <em>learn.</em></span>
-          </h2>
+          <MotionText as="h2" inView lines={[
+            <span className={styles.missionHeadlineLine}>Where you grow up</span>,
+            <span className={styles.missionHeadlineLine}>shouldn&rsquo;t decide</span>,
+            <span className={styles.missionHeadlineLine}>what you <em>learn.</em></span>,
+          ]} />
           <p>
             Ascend-Ed is a student-led initiative helping to close Illinois' education gap through community classes, student-led fundraising, and support for under-resourced communities.
           </p>
@@ -394,9 +385,10 @@ export default function Home() {
             transition={{ duration: .65, ease: [0.22, 1, 0.36, 1] }}
           >
             <span className={styles.issueEyebrow}>The Issue</span>
-            <h2 className={styles.issueOneTitle} id="issue-heading">
-              Education inequality in Illinois is not just a Chicago problem.<em> It affects students across the state.</em>
-            </h2>
+            <MotionText as="h2" className={styles.issueOneTitle} id="issue-heading" inView lines={[
+              'Education inequality in Illinois is not just a Chicago problem.',
+              <em>It affects students across the state.</em>,
+            ]} />
             <div className={styles.issueExplanation}>
               <p className={styles.issueLead}>
                 In Illinois, school funding is closely tied to local property taxes. That means the resources a student receives can depend more on where they live instead of what they need.
@@ -417,7 +409,7 @@ export default function Home() {
                   viewport={{ once: true }}
                   transition={{ duration: .5, delay: index * .05, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <strong className={styles.issueStatNumber}>{stat.n}</strong>
+                  <strong className={styles.issueStatNumber}><Counter {...stat.counter} /></strong>
                   <p className={styles.issueStatDescription}>{stat.d}</p>
                 </motion.div>
               ))}
@@ -499,9 +491,9 @@ export default function Home() {
             </motion.div>
 
             {[
-              { icon: 'teach', title: 'Teach', tag: 'Volunteer', body: 'Lead a free tutoring session at one of our class-site grounds. We need help in math, computer science, and SAT/ACT prep.' },
-              { id: 'fundraise', icon: 'fundraise', title: 'Fundraise', tag: 'Help Us Grow', body: 'If you have event ideas, connections, or time to help coordinate, reach out. Every event is student-led.' },
-              { icon: 'spread', title: 'Share', tag: 'Amplify', body: 'Post about it. Talk about it. Send this link to someone who should know.', href: INSTAGRAM_URL },
+              { icon: 'teach', title: 'Teach', body: 'Lead a free tutoring session at one of our class-site grounds. We need help in math, computer science, and SAT/ACT prep.' },
+              { id: 'fundraise', icon: 'fundraise', title: 'Fundraise', body: 'If you have event ideas, connections, or time to help coordinate, reach out. Every event is student-led.' },
+              { icon: 'spread', title: 'Share', body: 'Post about it. Talk about it. Send this link to someone who should know.', href: INSTAGRAM_URL },
             ].map((w, i) => (
               <motion.div
                 key={w.title}
@@ -514,9 +506,6 @@ export default function Home() {
                 whileHover={reduceMotion ? undefined : { y: -4 }}
               >
                 <div className={styles.wayBody}>
-                  <div className={styles.wayMeta}>
-                    <span className={styles.wayTag}>{w.tag}</span>
-                  </div>
                   <div className={styles.wayTitle}>{w.title}</div>
                   <p className={styles.wayDesc}>{w.body}</p>
                   {w.href && <a className={styles.wayLink} href={w.href} target="_blank" rel="noopener noreferrer">Visit our Instagram</a>}

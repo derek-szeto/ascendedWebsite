@@ -1,0 +1,9 @@
+.journey { position: absolute; inset: 0; z-index: 1; overflow: hidden; contain: paint; pointer-events: none; }
+.art { position: absolute; inset: -3%; transform-origin: 70% 60%;  }
+.art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ambient { opacity: .5; }
+.journey[data-animated="true"] .art { animation: breathe 12s ease-in-out infinite; }
+.journey[data-moving='false'] .art { animation-play-state: paused; }
+@keyframes breathe { 0%,100% { transform: translate3d(0,0,0) rotate(-.15deg); } 50% { transform: translate3d(0,-20px,0) rotate(.3deg); } }
+@media (max-width: 760px) { .journey { opacity: .65; } .ambient { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .art { animation: none; } }

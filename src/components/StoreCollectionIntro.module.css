@@ -1,0 +1,89 @@
+.intro {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 40rem;
+  padding: 1.7rem clamp(1.4rem, 5vw, 6rem) 5.5rem;
+  background: #f5f3e8;
+  color: #0a3522;
+  font-family: var(--sans);
+}
+
+.stage { position: relative; z-index: 2; display: flex; align-items: center; max-width: 1500px; min-height: clamp(26rem, 35vw, 34rem); margin-inline: auto; }
+.copy { position: relative; z-index: 3; width: 56%; padding-block: 2rem; text-align: left; }
+.title { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 0; color: var(--forest); font-family: var(--serif); font-size: clamp(3rem, 5.4vw, 6.5rem); font-weight: 600; line-height: .98; letter-spacing: -.025em; }
+.title > span, .title > em { display: block; width: fit-content; }
+.title > em { margin-top: 0; color: var(--brand-green); font-family: var(--serif); font-weight: 600; font-style: normal; }
+.copy > p { max-width: 21rem; margin-top: 1.25rem; color: #536b56; font-size: 1rem; line-height: 1.7; text-wrap: pretty; }
+.botanical { position: absolute; z-index: -1; top: -2%; left: 31%; width: 42%; height: 110%; overflow: visible; color: #aec7a3; opacity: .5; transform: rotate(-18deg); }
+.botanical > path { stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.products { position: absolute; top: 4%; right: -1%; width: 44%; height: 95%; perspective: 1000px; }
+.productHalo { position: absolute; top: 9%; left: 2%; width: 93%; aspect-ratio: 1; border-radius: 50%; background: #e1e7d6; border: 1px solid #cbd7be; box-shadow: 0 0 0 1.6rem rgba(205, 220, 190, .15); }
+.card { position: absolute; width: 52%; transform-origin: 50% 70%; }
+.cardSurface { width: 100%; padding: .55rem; border: 1px solid rgba(65, 92, 51, .22); background: #fffdf6; box-shadow: 0 18px 35px rgba(35, 69, 34, .14); }
+.cardSurface > img { display: block; width: 100%; aspect-ratio: .94; object-fit: cover; user-select: none; }
+.hoodie { z-index: 1; top: 8%; left: -1%; }
+.cream { z-index: 2; top: 2%; right: -1%; }
+.black { z-index: 3; top: 25%; left: 25%; }
+.typographicBand { position: absolute; bottom: .7rem; left: 0; width: 100%; overflow: hidden; pointer-events: none; }
+.typographicBand > div { display: flex; width: max-content; }
+.typographicBand span { display: inline-flex; flex-shrink: 0; align-items: center; gap: 1.25rem; padding-right: 1.25rem; color: transparent; -webkit-text-stroke: 1px #9fbc98; font: 600 clamp(2.7rem, 5vw, 5rem)/1.15 var(--sans); letter-spacing: -.05em; text-transform: uppercase; white-space: nowrap; }
+.typographicBand i { color: #8caf80; -webkit-text-stroke: 0; font-size: .55em; font-style: normal; }
+
+@media (min-width: 1700px) {
+  .stage { min-height: 34rem; }
+}
+
+@media (min-width: 761px) and (max-width: 1050px) {
+  .intro { min-height: 35rem; padding-bottom: 6.5rem; }
+  .stage { min-height: 25rem; }
+  .copy { width: 56%; }
+  .title { font-size: 5.4vw; }
+  .copy > p { max-width: 17rem; font-size: .95rem; }
+  .products { top: 8%; height: 88%; }
+  .card { width: 55%; }
+  .hoodie { top: 12%; left: -5%; }
+  .cream { top: 8%; right: -2%; }
+  .black { top: 32%; left: 22%; }
+}
+
+@media (max-width: 760px) {
+  .intro { min-height: 43rem; padding: 1.4rem 1.4rem 6rem; }
+  .stage { display: block; min-height: 31.5rem; }
+  .copy { width: 100%; padding-top: 2rem; padding-bottom: 0; }
+  .title { font-size: clamp(2.6rem, 10.5vw, 4.8rem); }
+  .copy > p { max-width: 18rem; margin-top: 1rem; font-size: .92rem; }
+  .botanical { top: 19%; left: 0; width: 100%; height: 75%; opacity: .35; }
+  .products { top: 42%; right: 50%; width: min(21rem, 95%); height: 54%; transform: translateX(50%); }
+  .productHalo { top: 6%; left: 14%; width: 76%; }
+  .card { width: 47%; }
+  .cardSurface { padding: .4rem; }
+  .hoodie { top: 3%; left: 3%; }
+  .cream { top: -2%; right: 2%; }
+  .black { top: 21%; left: 28%; }
+  .typographicBand { bottom: 1rem; }
+  .typographicBand span { font-size: 2.6rem; }
+}
+
+@media (max-width: 380px) {
+  .intro { padding-inline: 1.2rem; }
+  .title { font-size: 10.3vw; }
+  .products { top: 43%; width: 95%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro *, .intro *::before, .intro *::after { transition: none !important; }
+}
+
+/* Scroll, photo reveals, and ambient floating each own a separate transform layer. */
+.titleLine { max-width: 100%; overflow: hidden; overflow: clip; padding-block: .04em .14em; margin-block: -.04em -.14em; }
+.titleLine > span { display: block; }
+.products { animation: collectionFloat 8s ease-in-out infinite; }
+.bandTrack { animation: collectionBandTravel 40s linear infinite; }
+.intro[data-collection-motion="false"] .products,
+.intro[data-collection-motion="false"] .bandTrack { animation-play-state: paused; }
+@keyframes collectionFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+@keyframes collectionBandTravel { to { transform: translate3d(-25%,0,0); } }
+@media (prefers-reduced-motion: reduce) {
+  .intro *, .intro *::before, .intro *::after { animation: none !important; transition: none !important; }
+}

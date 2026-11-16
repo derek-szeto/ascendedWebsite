@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
 import { CartValidationError, compactCartSummary, toStripeLineItems, validateCart } from './_shared/cart.js';
 import { getSiteUrl, jsonResponse } from './_shared/http.js';
+import { STORE_MAINTENANCE_MESSAGE, STORE_UNDER_MAINTENANCE } from '../../src/data/storeStatus.js';
 
 const API_VERSION = '2026-07-29.dahlia';
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -17,6 +18,10 @@ const isLiveKey = (apiKey = '') => apiKey.startsWith('rk_live_') || apiKey.start
 export const handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return jsonResponse(405, { error: 'Method not allowed.' });
+  }
+
+  if (STORE_UNDER_MAINTENANCE) {
+    return jsonResponse(503, { error: STORE_MAINTENANCE_MESSAGE });
   }
 
   if (isLiveKey(process.env.STRIPE_API_KEY) && process.env.STRIPE_LIVE_CHECKOUT_ENABLED !== 'true') {

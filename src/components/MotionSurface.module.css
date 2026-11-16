@@ -1,0 +1,4 @@
+.surface { transform-style: preserve-3d; backface-visibility: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  .surface:hover { will-change: transform; }
+}

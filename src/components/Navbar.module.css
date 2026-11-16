@@ -86,7 +86,12 @@
   transition: color 0.2s, background 0.2s;
   text-decoration: none;
   display: block;
+  isolation: isolate;
 }
+
+.activeMarker { position: absolute; z-index: -1; inset: 0; border: 1px solid rgba(22,101,52,.12); border-radius: 3px; background: #e5efdf; pointer-events: none; }
+.navLabel { display: block; transition: transform .3s cubic-bezier(.22,1,.36,1); }
+.navBtn:hover .navLabel { transform: translateY(-1px); }
 
 .navBtn::after {
   content: '';
@@ -110,7 +115,7 @@
 
 .navBtn.active {
   color: var(--sage);
-  background: var(--sage-pale);
+  background: transparent;
 }
 
 .navSoon {
@@ -142,6 +147,11 @@
   border: none;
   cursor: pointer;
   padding: 4px;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .hamburger span {
@@ -169,6 +179,9 @@
   gap: 0.25rem;
   box-shadow: 0 8px 24px rgba(7, 26, 18, 0.1);
   z-index: 190;
+  max-height: calc(100dvh - var(--nav-height));
+  overflow-y: auto;
+  transform-origin: top;
 }
 
 .drawerBtn {
@@ -186,6 +199,15 @@
 
 .drawerBtn:hover { color: var(--sage); }
 .drawerBtn.active { color: var(--sage); background: var(--sage-pale); }
+
+.navBtn:focus-visible, .drawerBtn:focus-visible, .hamburger:focus-visible, .logo:focus-visible { outline: 2px solid var(--brand-green); outline-offset: 4px; }
+
+@media (min-width: 721px) and (max-width: 1050px) {
+  .nav { padding-inline: 1.5rem; }
+  .links { gap: .1rem; }
+  .navBtn { padding-inline: .48rem; font-size: .78rem; letter-spacing: .045em; }
+  .navBtn::after { left: .48rem; right: .48rem; }
+}
 
 @media (max-width: 720px) {
   .nav {
@@ -206,4 +228,9 @@
   }
   .links { display: none; }
   .hamburger { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav, .navBtn, .navBtn::after, .navLabel, .drawerBtn, .logo, .logoImg, .hamburger span { transition: none; }
+  .navBtn:hover .navLabel { transform: none; }
 }

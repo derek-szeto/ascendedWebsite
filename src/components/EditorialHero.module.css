@@ -25,9 +25,7 @@
   justify-content: center;
   position: relative;
   z-index: 3;
-  background:
-    radial-gradient(circle at 12% 18%, rgba(92,203,138,0.09), transparent 26rem),
-    var(--forest);
+  background: var(--forest);
   clip-path: polygon(0 0, 94% 0, 100% 100%, 0 100%);
 }
 
@@ -40,6 +38,8 @@
   font-size: 0.85rem;
   letter-spacing: 0.17em;
   text-transform: uppercase;
+  position: relative;
+  z-index: 1;
 }
 
 .chapter span {
@@ -64,6 +64,8 @@
   line-height: 0.94;
   letter-spacing: -0.035em;
   margin-bottom: 1.6rem;
+  position: relative;
+  z-index: 1;
 }
 
 .copy h1 em {
@@ -73,8 +75,7 @@
   font-style: italic;
   font-weight: 600;
   transform-origin: 50% 76%;
-  animation: editorialAccentHover 7.5s cubic-bezier(.45,0,.55,1) infinite;
-  will-change: translate, text-shadow;
+  animation: none;
 }
 @keyframes editorialAccentHover {
   0%, 100% { translate: 0 0; text-shadow: 0 .04em .12em rgba(92,203,138,.1); }
@@ -83,19 +84,22 @@
 
 .copy > p {
   max-width: 570px;
-  color: rgba(255,255,255,0.5);
+  color: rgba(255,255,255,0.7);
   font-size: 1.1rem;
   line-height: 1.75;
+  position: relative;
+  z-index: 1;
 }
+
+.growthDrawing { position: absolute; z-index: 0; right: -6rem; bottom: -8rem; width: min(88%, 28rem); height: auto; color: #d5c287; opacity: .14; pointer-events: none; }
+.growthDrawing path { stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
 
 .mapPanel {
   padding: clamp(5rem, 9vh, 7.5rem) clamp(2.5rem, 5vw, 6rem) 7rem;
   display: flex;
   align-items: center;
   position: relative;
-  background:
-    radial-gradient(circle at 85% 10%, rgba(255,255,255,0.07), transparent 22rem),
-    linear-gradient(145deg, #0d713e, var(--brand-green));
+  background: #0d713e;
 }
 
 .mapInner { width: min(100%, 500px); margin: 0 auto; position: relative; z-index: 2; }
@@ -119,17 +123,17 @@
   grid-template-columns: 3rem 1fr;
   gap: 1rem;
   align-items: center;
-  border-bottom: 1px solid rgba(255,255,255,0.14);
-  transition: padding 0.25s, background 0.25s;
+  transition: background .3s;
   text-decoration: none;
   color: inherit;
   position: relative;
   overflow: hidden;
 }
 
-.mapItem:hover { padding-left: 0.75rem; background: rgba(255,255,255,0.035); }
+.mapItem:hover { background: rgba(255,255,255,0.035); }
 .mapItem > span { color: var(--gold); font-family: var(--serif); font-size: 1rem; }
-.mapItem div { display: flex; flex-direction: column; gap: 0.3rem; }
+.mapItem div { display: flex; flex-direction: column; gap: 0.3rem; transition: translate .35s cubic-bezier(.22,1,.36,1); }
+.mapItem:hover div { translate: .45rem 0; }
 .mapItem strong { color: #fff; font-family: var(--serif); font-size: 1.65rem; font-weight: 600; line-height: 1; }
 .mapItem small { color: rgba(255,255,255,0.48); font-size: 0.95rem; line-height: 1.6; }
 .mapItem > i {
@@ -138,23 +142,24 @@
   position: absolute;
   right: .2rem;
   top: 50%;
-  background: linear-gradient(90deg, transparent, var(--gold));
+  background: var(--gold);
   opacity: 0;
   translate: -1rem 0;
   transition: opacity .3s ease, translate .45s cubic-bezier(.2,.8,.2,1);
 }
 .mapItem:hover > i { opacity: .9; translate: 0 0; }
+.mapItem > i::after { content: ''; position: absolute; right: 0; top: -.17rem; width: .35rem; height: .35rem; border-top: 1px solid var(--gold); border-right: 1px solid var(--gold); transform: rotate(45deg); }
+.mapItem > .mapRule { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(255,255,255,.18); transform-origin: left; }
+.mapItem:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 
 .grid {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px),
-    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+  background: rgba(255,255,255,0.025);
   background-size: 90px 90px;
-  mask-image: linear-gradient(90deg, transparent, #000 45%, #000);
+  mask-image: none;
 }
 
 .orbit {
@@ -167,7 +172,7 @@
   border: 1px solid rgba(255,255,255,0.06);
   border-radius: 50%;
   pointer-events: none;
-  animation: orbitBreathe 8s ease-in-out infinite;
+  animation: none;
 }
 
 .orbit::before,
@@ -208,10 +213,7 @@
 .community .copy {
   padding-top: clamp(4.5rem, 8vh, 7rem);
   clip-path: none;
-  background:
-    radial-gradient(circle at 18% 18%, rgba(92,203,138,0.12), transparent 24rem),
-    radial-gradient(circle at 72% 82%, rgba(232,180,79,0.055), transparent 19rem),
-    var(--forest);
+  background: var(--forest);
 }
 
 .community .copy h1 {
@@ -243,10 +245,7 @@
   margin-left: -12%;
   padding-left: clamp(5.5rem, 9vw, 11rem);
   clip-path: polygon(10.75% 0, 100% 0, 100% 100%, 0 100%);
-  background:
-    radial-gradient(circle at 82% 12%, rgba(232,180,79,0.14), transparent 16rem),
-    radial-gradient(circle at 18% 82%, rgba(92,203,138,0.18), transparent 20rem),
-    linear-gradient(145deg, #0f743f, #145f37 55%, #0b3f27);
+  background: #0f743f;
 }
 
 .community .mapPanel::before {
@@ -257,7 +256,7 @@
   top: -12%;
   width: 2px;
   height: 124%;
-  background: linear-gradient(transparent, rgba(232,180,79,0.82) 18%, rgba(232,180,79,0.34) 82%, transparent);
+  background: rgba(232,180,79,0.82);
   transform: rotate(-5.8deg);
   transform-origin: center;
   box-shadow: 0 0 22px rgba(232,180,79,0.22);
@@ -321,7 +320,7 @@
   z-index: -1;
   inset: -2rem -1.5rem;
   border: 1px solid rgba(255,255,255,.055);
-  background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.055) 49%, transparent 56%);
+  background: rgba(255,255,255,.055);
   background-size: 240% 100%;
   animation: communityPanelScan 7s linear infinite;
   pointer-events: none;
@@ -384,6 +383,8 @@
   .community .techHud,
   .community .techHud::after,
   .community .mapInner::before { animation: none; }
+  .mapItem, .mapItem div, .mapItem > i { transition: none; }
+  .mapItem:hover div { translate: 0 0; }
 }
 
 /* Open navigation trail for Community Classes. */
