@@ -1,0 +1,83 @@
+.orbit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--orbit-color, #82e5ac);
+  --speed: var(--orbit-speed, 36s);
+  --line: color-mix(in srgb, currentColor 29%, transparent);
+  --signal: var(--orbit-signal, #f4c769);
+}
+
+.orbit > div {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.dial {
+  inset: 2%;
+  opacity: .68;
+  background: repeating-conic-gradient(currentColor 0deg .24deg, transparent .35deg 3deg);
+  mask-image: radial-gradient(closest-side, transparent 97%, black 97.4%);
+  animation: turn calc(var(--speed) * 2) linear infinite reverse;
+}
+
+.halo {
+  inset: 4%;
+  background: conic-gradient(
+    transparent 6%, currentColor 19%, transparent 19.1% 20%, currentColor 20.1% 21%,
+    transparent 21.1% 50%, var(--signal) 50.1% 61%, transparent 61.1% 67%,
+    currentColor 67.1% 68%, transparent 68.1% 71%, currentColor 71.1%, transparent 84%
+  );
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 2px), black calc(100% - 1.5px));
+  animation: turn var(--speed) linear infinite;
+}
+
+.track, .inner {
+  border: 1px solid var(--line);
+  animation: turn calc(var(--speed) * .7) linear infinite;
+}
+.track { inset: 7%; }
+.inner {
+  inset: 13%;
+  border-style: dashed;
+  border-color: color-mix(in srgb, currentColor 22%, transparent);
+  animation-duration: var(--speed);
+  animation-direction: reverse;
+}
+
+.orbit i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: clamp(4px, .45vw, 8px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor, 0 0 16px currentColor;
+  transform: translate(-50%, -50%);
+}
+.track i + i { top: 100%; color: var(--signal); }
+.inner i { left: 100%; top: 50%; }
+.equator {
+  inset: 5%;
+  border: 1px solid var(--line);
+  transform: rotate(-22deg) scale(1.24, .42);
+  animation: precess calc(var(--speed) * .42) ease-in-out infinite alternate;
+}
+.equator::before, .equator::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 4%;
+  height: 3px;
+  background: currentColor;
+}
+.equator::before { left: -2%; }
+.equator::after { right: -2%; }
+
+@keyframes turn { to { transform: rotate(1turn); } }
+@keyframes precess { to { transform: rotate(-10deg) scale(1.18, .32); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit > div { animation: none; }
+}

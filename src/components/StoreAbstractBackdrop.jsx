@@ -1,16 +1,46 @@
+import { useEffect, useRef } from 'react';
+import { createStoreField } from './storeField';
 import styles from './StoreAbstractBackdrop.module.css';
 
-// Large paper/leaf forms share one cached artwork layer through all three scenes.
 export default function StoreAbstractBackdrop({ scene, moving }) {
-  return (
-    <div className={styles.backdrop} data-scene={scene} data-moving={moving} aria-hidden="true">
-      <div className={styles.foldPose}>
-        <div className={styles.foldDrift}>
-          <img className={styles.forest} src="/images/store/fold-forest.svg" alt="" decoding="async" />
-          <img className={styles.paper} src="/images/store/fold-paper.svg" alt="" decoding="async" />
-        </div>
-      </div>
-      <div className={styles.edgeFold} />
-    </div>
-  );
+  const container = useRef(null);
+  const field = useRef(null);
+  const elapsed = useRef(0);
+
+  useEffect(() => {
+    const canvas = document.createElement('canvas');
+    if (!canvas.getContext('2d')) return;
+    const art = createStoreField(canvas);
+    field.current = art;
+    container.current.appendChild(canvas);
+    const observer = new ResizeObserver(([entry]) => {
+      art.resize(entry.contentRect);
+      art.draw(elapsed.current);
+    });
+    observer.observe(container.current);
+    return () => {
+      observer.disconnect();
+      canvas.remove();
+      field.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!moving || !field.current) return;
+    let frame;
+    let previous = performance.now();
+    const draw = (now) => {
+      const delta = now - previous;
+      if (delta >= 1000 / 30 - 1) {
+        previous = now;
+        elapsed.current += Math.min(delta, 80) / 1000;
+        field.current.draw(elapsed.current);
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [moving]);
+
+  return <div ref={container} className={styles.backdrop} data-scene={scene} aria-hidden="true" />;
 }

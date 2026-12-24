@@ -3,18 +3,8 @@ import { useInView } from 'framer-motion';
 import useMotionPreference from '../hooks/useMotionPreference';
 import styles from './StoreBotanicalField.module.css';
 
-const vines = [
-  'M340 630C140 490 155 350 270 310S575 260 490 80',
-  'M350 630C525 480 540 340 420 295S140 230 230 65',
-  'M345 640C240 440 405 365 360 220S260 145 350 35',
-  'M340 635C100 555 50 365 170 180',
-  'M350 635C600 535 650 355 540 180',
-];
-const leaves = [
-  [190, 450, -65], [200, 370, 35], [300, 305, -25], [478, 225, 25],
-  [500, 425, 65], [485, 340, -35], [400, 286, 25], [220, 205, -25],
-  [354, 440, 40], [365, 220, -35], [322, 132, 25], [138, 270, -40], [568, 280, 40],
-];
+const vines = ['M350 610C310 470 390 410 350 280'];
+const leaves = [[350, 280, -55], [350, 280, 52]];
 
 export default function StoreBotanicalField({ active = true, className = '' }) {
   const ref = useRef(null);
@@ -31,7 +21,7 @@ export default function StoreBotanicalField({ active = true, className = '' }) {
           </g>
         ))}
         {leaves.map(([x, y, angle], index) => (
-          <g key={index} transform={`translate(${x} ${y}) rotate(${angle})`}>
+          <g key={index} transform={`translate(${x} ${y}) rotate(${angle}) scale(2.55)`}>
             <g className={styles.leaf} style={{ animationDelay: `${-index * .4}s` }}>
               <path d="M0 0C-40-18-46-60 0-90C45-60 40-18 0 0Z" />
               <path d="M0 0V-82M0-28l-17-17m17 0 17-18" className={styles.vein} />

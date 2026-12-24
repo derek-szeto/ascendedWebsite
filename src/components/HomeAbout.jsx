@@ -5,11 +5,13 @@ import { motion } from 'framer-motion';
 import { founders, otherMembers } from '../data/teamGroups';
 import derekPhoto from '../assets/dereknew.png';
 import rishabhPhoto from '../assets/betterrishabh.jpg';
+import founderStyles from './FounderRow.module.css';
 import styles from './HomeAbout.module.css';
 
 const roles = {
   'Aarush Bharthepudi': 'Co-Founder & Director',
   'Derek Szeto': 'Co-Founder · Lead Developer & Social Media',
+  'Miles Mantasoot': 'Co-Founder · Social Media & Graphic Design',
   'Rishabh Dalal': 'Co-Founder · Curriculum & Community Outreach',
   'Vedsai Maddu': 'Co-Founder · Curriculum & Community Outreach',
   'Dhruv Dayeneni': 'Incoming Director & Tutor',
@@ -64,22 +66,20 @@ export default function HomeAbout() {
         <AboutImpact />
         <AboutPrinciples />
 
-        <div className={styles.teamHeader}>
+        <div className={styles.teamHeader} id="our-team">
           <span>Student-led team</span>
           <h3>The people moving it forward.</h3>
         </div>
-        <div className={styles.teamGroups}>
-          <div className={styles.teamGroup}>
-            <h4 className={styles.groupHeading}>Co-founders</h4>
-            <div className={`${styles.team} ${styles.founderTeam}`}>
-              {founders.map((member, index) => <TeamCard key={member.name} member={member} index={index} />)}
-            </div>
+        <div className={styles.teamGroup}>
+          <h4 className={styles.groupHeading}>Co-founders</h4>
+          <div className={`${styles.team} ${styles.founderTeam} ${founderStyles.row}`}>
+            {founders.map((member, index) => <TeamCard key={member.name} member={member} index={index} />)}
           </div>
-          <div className={`${styles.teamGroup} ${styles.memberGroup}`}>
-            <h4 className={styles.groupHeading}>Team members</h4>
-            <div className={styles.team}>
-              {otherMembers.map((member, index) => <TeamCard key={member.name} member={member} index={index} />)}
-            </div>
+        </div>
+        <div className={`${styles.teamGroup} ${styles.memberGroup}`}>
+          <h4 className={styles.groupHeading}>Team members</h4>
+          <div className={styles.team}>
+            {otherMembers.map((member, index) => <TeamCard key={member.name} member={member} index={index} />)}
           </div>
         </div>
       </div>

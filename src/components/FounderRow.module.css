@@ -1,0 +1,29 @@
+.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(.5rem, 1.05vw, .9rem);
+  --card-inset: clamp(.65rem, 7cqi, 1rem);
+  --name-size: clamp(1.2rem, 13.5cqi, 1.8rem);
+  --role-size: clamp(.85rem, 8.5cqi, .95rem);
+}
+
+.row > * {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+@media (max-width: 799px) {
+  .row {
+    grid-auto-columns: min(70vw, 13.5rem);
+    gap: .8rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--brand-green) transparent;
+    padding-block: .5rem 1rem;
+  }
+
+  .row > * { scroll-snap-align: start; }
+}

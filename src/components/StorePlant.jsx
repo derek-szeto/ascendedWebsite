@@ -1,6 +1,7 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
 import useMotionPreference from '../hooks/useMotionPreference';
+import StoreMark from './StoreMark';
 import styles from './StorePlant.module.css';
 
 const PlantScene = lazy(() => import('./StorePlantScene'));
@@ -25,12 +26,11 @@ export default function StorePlant({ active = true, preload = false, onReady }) 
   const ref = useRef(null);
   const inView = useInView(ref, { margin: '100px' });
   const reducedMotion = useMotionPreference();
-  const [started, setStarted] = useState(false);
   const [visible, setVisible] = useState(() => !document.hidden);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => { if ((active || preload) && inView) setStarted(true); }, [active, preload, inView]);
+  const started = ready || ((active || preload) && inView);
 
   useEffect(() => {
     const updateVisibility = () => setVisible(!document.hidden);
@@ -46,8 +46,9 @@ export default function StorePlant({ active = true, preload = false, onReady }) 
   }, []);
 
   return (
-    <figure ref={ref} className={`${styles.figure} ${ready ? styles.ready : ''}`} data-plant-state={failed ? 'fallback' : ready ? 'ready' : 'loading'} data-plant-motion={active && inView && visible && !reducedMotion} aria-label="A living canopy of green leaves rendered as a holographic mesh with illuminated gold veins and flowing scans">
+    <figure ref={ref} className={`${styles.figure} ${ready ? styles.ready : ''}`} data-plant-state={failed ? 'fallback' : ready ? 'ready' : 'loading'} data-plant-motion={active && inView && visible && !reducedMotion} aria-label="A holographic book opens and a two-leaf sprout grows into the Ascend-Ed logo">
       <div className={styles.stage} aria-hidden="true">
+        {!ready && (started || failed) && <StoreMark />}
         {started && !failed && (
           <div className={styles.scene}>
             <PlantBoundary onError={handleError}>

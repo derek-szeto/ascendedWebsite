@@ -17,8 +17,10 @@ test('store intro omits the 2D logo preview and includes the botanical model sta
     assert.match(hero, /Wear the/);
     assert.match(hero, /mission\./);
     assert.doesNotMatch(hero, /ascend-mark(?:-book|-growth|-seed)?\.svg/);
-    assert.match(hero, /Next store scene/);
-    assert.match(hero, /A living canopy of green leaves/);
+    assert.doesNotMatch(hero, /(?:Next|Previous) store scene|>0[123]</);
+    assert.match(hero, /aria-label="Choose a store scene"/);
+    assert.equal(hero.match(/<button /g)?.length, 3);
+    assert.match(hero, /A holographic book opens/);
     assert.doesNotMatch(hero, /<canvas/);
 
     const logoScene = await server.ssrLoadModule('/src/components/StoreLogoScene.jsx');

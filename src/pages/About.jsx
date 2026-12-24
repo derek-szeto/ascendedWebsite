@@ -7,6 +7,7 @@ import EditorialHero from '../components/EditorialHero';
 import { founders, otherMembers } from '../data/teamGroups';
 import derekPhoto from '../assets/dereknew.png';
 import rishabhPhoto from '../assets/rishabh.jpg';
+import founderStyles from '../components/FounderRow.module.css';
 import styles from './About.module.css';
 
 const aboutSections = [
@@ -18,6 +19,7 @@ const aboutSections = [
 const roles = {
   'Aarush Bharthepudi': 'Co-Founder · Director',
   'Derek Szeto': 'Co-Founder · Lead Developer',
+  'Miles Mantasoot': 'Co-Founder · Social Media & Graphic Design',
   'Rishabh Dalal': 'Co-Founder · Curriculum & Community Outreach',
   'Vedsai Maddu': 'Co-Founder · Curriculum & Community Outreach',
   'Dhruv Dayeneni': 'Tutor & Incoming Director',
@@ -121,16 +123,16 @@ export default function About() {
               <span>Student-led team</span>
               <strong>The people moving it forward.</strong>
             </motion.div>
-            <div className={styles.teamGroups}>
             {[
-              { title: 'Co-founders', members: founders, gridClass: styles.founderGrid },
+              { title: 'Co-founders', members: founders, gridClass: `${styles.founderGrid} ${founderStyles.row}` },
               { title: 'Team members', members: otherMembers, gridClass: styles.memberGrid },
             ].map((group) => (
               <section key={group.title} className={styles.teamGroup} aria-label={group.title}>
                 <h3 className={styles.groupHeading}>{group.title}</h3>
-                <div className={`${styles.teamGrid} ${group.gridClass}`}>
+                <div className={group.gridClass}>
               {group.members.map((member, i) => {
                 const photo = photoOverrides[member.name] || member.img;
+                const [firstName, ...lastName] = member.name.split(' ');
                 const photoClassName = `${styles.teamPhoto} ${
                   member.name === 'Rishabh Dalal' ? styles.rishabhPhoto : ''
                 }`;
@@ -162,7 +164,7 @@ export default function About() {
                     </div>
                     <div className={styles.teamInfo}>
                       
-                      <div className={styles.teamName}>{member.name}</div>
+                      <div className={styles.teamName}><span>{firstName}</span> {lastName.join(' ')}</div>
                       <div className={styles.teamRole}>{roles[member.name] || 'Team Member'}</div>
                       <span className={styles.profileHint}>View profile ↗</span>
                     </div>
@@ -173,7 +175,6 @@ export default function About() {
                 </div>
               </section>
             ))}
-            </div>
         </div>
       </div>
     </div>

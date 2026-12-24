@@ -6,12 +6,12 @@ import Footer from './components/Footer';
 import ScrollProgress from './components/ScrollProgress';
 import BackToTop from './components/BackToTop';
 import RouteDecor from './components/RouteDecor';
+import StoreRoute from './components/StoreRoute';
 import useTabTitle from './hooks/useTabTitle';
 import useMotionPreference from './hooks/useMotionPreference';
 const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
 const Privacy = lazy(() => import('./pages/Privacy'));
-const Store = lazy(() => import('./pages/Store'));
 
 const PAGE_TITLES = {
   '/': 'Home | Ascend-Ed',
@@ -123,7 +123,7 @@ function AnimatedRoutes() {
           <Route path="/programs" element={<Navigate to="/#programs" replace />} />
           <Route path="/programs/community-classes" element={<Navigate to="/#classes" replace />} />
           <Route path="/registration" element={<Navigate to="/#register" replace />} />
-          <Route path="/store" element={<Store />} />
+          <Route path="/store" element={<StoreRoute />} />
           <Route path="/get-involved" element={<Navigate to="/#get-involved" replace />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/about" element={<About />} />

@@ -1,8 +1,8 @@
 import LearningGraphic from '../components/LearningGraphic';
 import { DONATE_URL, INSTAGRAM_URL } from '../data/siteLinks';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import Marquee from '../components/Marquee';
 import TypewriterText from '../components/TypewriterText';
 import Counter from '../components/Counter';
@@ -102,9 +102,6 @@ export default function Home() {
   const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState(0);
   const reduceMotion = useMotionPreference();
-  const issueRef = useRef(null);
-  const { scrollYProgress: issueScrollProgress } = useScroll({ target: issueRef, offset: ['start end', 'end start'] });
-  const issueTrailX = useTransform(issueScrollProgress, [0, 1], ['14%', '-12%']);
 
   return (
     <div className={styles.root} id="top">
@@ -374,9 +371,8 @@ export default function Home() {
       </section>
 
 
-      <section ref={issueRef} className={styles.issueFeature} id="issue" aria-labelledby="issue-heading">
+      <section className={styles.issueFeature} id="issue" aria-labelledby="issue-heading">
         <div className={styles.issueOneView}>
-          <motion.div className={styles.issueBgWord} style={{ x: reduceMotion ? 0 : issueTrailX }} aria-hidden="true">ILLINOIS</motion.div>
           <motion.div
             className={styles.issueStory}
             initial={reduceMotion ? false : { opacity: 0, y: 22 }}
@@ -386,12 +382,12 @@ export default function Home() {
           >
             <span className={styles.issueEyebrow}>The Issue</span>
             <MotionText as="h2" className={styles.issueOneTitle} id="issue-heading" inView lines={[
-              'Education inequality in Illinois is not just a Chicago problem.',
-              <em>It affects students across the state.</em>,
+              'Education inequality reaches beyond Chicago.',
+              <em>It affects all of Illinois.</em>,
             ]} />
             <div className={styles.issueExplanation}>
               <p className={styles.issueLead}>
-                In Illinois, school funding is closely tied to local property taxes. That means the resources a student receives can depend more on where they live instead of what they need.
+                Illinois schools rely heavily on local property taxes. Where students live can shape the resources their schools can afford, regardless of what students need.
               </p>
               <p className={styles.issueOneOrigin}>That&apos;s why we started <span>Ascend-Ed.</span></p>
             </div>

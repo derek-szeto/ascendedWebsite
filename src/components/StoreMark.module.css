@@ -1,0 +1,30 @@
+.mark {
+  position: absolute;
+  inset: 0;
+  width: 72%;
+  height: 72%;
+  margin: auto;
+  overflow: visible;
+  filter: drop-shadow(0 2px 12px rgba(92, 203, 138, .28));
+}
+
+.mark path {
+  stroke-width: 6;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: trace .86s cubic-bezier(.3, 0, .25, 1) both;
+}
+
+.growth { color: #a8f6c3; fill: var(--mint); }
+.seed, .book { color: #ffdc8e; fill: var(--gold); }
+
+@keyframes trace {
+  0% { stroke-dashoffset: 1; fill-opacity: 0; }
+  60% { fill-opacity: .04; }
+  100% { stroke-dashoffset: 0; fill-opacity: .84; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark path { animation: none; }
+}

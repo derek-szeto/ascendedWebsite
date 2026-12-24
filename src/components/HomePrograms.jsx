@@ -7,7 +7,6 @@ const programs = [
     icon: 'classes',
     title: 'Community Classes',
     desc: 'Free tutoring in math, computer science, and SAT/ACT prep at Ascend-Ed class-site grounds, built to make academic support easier to reach. Any money raised from classes goes back toward supporting education access in Illinois.',
-    tone: 'white',
     action: 'classes',
   },
   {
@@ -15,14 +14,12 @@ const programs = [
     title: 'Fundraising Events',
     desc: 'Student-run fundraisers that turn community support into real help for Illinois students, with clear tracking so supporters know exactly where the money goes.',
     badge: 'Coming Summer 2026',
-    tone: 'white',
     action: 'events',
   },
   {
     icon: 'store',
     title: 'Merch & Online Store',
     desc: 'Ascend-Ed merch designed to spread the mission and raise money for education access.',
-    tone: 'white',
     action: 'store',
   },
 ];
@@ -65,7 +62,7 @@ export default function HomePrograms() {
           {programs.map((program, index) => (
             <motion.article
               key={program.title}
-              className={`${styles.program} ${styles[program.tone]}`}
+              className={styles.program}
               role="button"
               tabIndex={0}
               onClick={() => openProgram(program.action)}

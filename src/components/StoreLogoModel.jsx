@@ -4,6 +4,8 @@ import { ExtrudeGeometry, MathUtils, Path, Shape, Vector2 } from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { LOGO_CENTER, LOGO_PATHS, LOGO_SCALE, LOGO_VIEWBOX } from '../data/ascendLogoPaths';
 
+import { vertexShader, fragmentShader } from './storeHologramShader';
+
 function worldPoint(point) {
   return new Vector2((point.x - LOGO_CENTER[0]) * LOGO_SCALE, (LOGO_CENTER[1] - point.y) * LOGO_SCALE);
 }
@@ -28,8 +30,9 @@ function makeGeometry(part, pivot) {
   return geometry;
 }
 
-function LogoPiece({ part, active, reducedMotion }) {
+export function LogoPiece({ part, active, reducedMotion, timeline }) {
   const ref = useRef(null);
+  const surface = useRef(null);
   const entrance = useRef(0);
   const invalidate = useThree((state) => state.invalidate);
   const pivot = useMemo(() => [
@@ -62,7 +65,12 @@ function LogoPiece({ part, active, reducedMotion }) {
   }, [active, reducedMotion, pivot, duration, invalidate]);
 
   useFrame((_, delta) => {
+    if (timeline) {
+      surface.current.uniforms.uTime.value = timeline.current;
+      return;
+    }
     if (!active || reducedMotion || !ref.current) return;
+    surface.current.uniforms.uTime.value += Math.min(delta, .06);
     entrance.current = Math.min(duration, entrance.current + Math.min(delta, .06));
     const progress = MathUtils.clamp((entrance.current - part.delay) / 1.15, 0, 1);
     const reveal = 1 - Math.pow(1 - progress, 3);
@@ -83,8 +91,10 @@ function LogoPiece({ part, active, reducedMotion }) {
 
   return (
     <mesh ref={ref} geometry={geometry} position={pivot} name={`ascend-ed-${part.id}`}>
-      <meshPhysicalMaterial attach="material-0" color={part.color} roughness={gold ? .27 : .25} metalness={gold ? .48 : .22} clearcoat={.65} clearcoatRoughness={.2} emissive={gold ? '#45320d' : '#123c27'} emissiveIntensity={.13} />
-      <meshStandardMaterial attach="material-1" color={gold ? '#9f7522' : '#124c35'} roughness={.29} metalness={gold ? .58 : .3} />
+      <shaderMaterial ref={surface} attach="material-0" defines={gold ? { LOGO: 1, GOLD: 1 } : { LOGO: 1 }}
+        vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={{ uTime: { value: 0 } }}
+        transparent depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial attach="material-1" color={gold ? '#ffe199' : '#a6ffda'} transparent opacity={.8} toneMapped={false} />
     </mesh>
   );
 }

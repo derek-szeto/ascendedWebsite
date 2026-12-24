@@ -48,7 +48,7 @@ function makeFoldedSheet() {
 export default function StoreNatureCircuit({ active, reducedMotion }) {
   const groups = useRef([]);
   const elapsed = useRef(0);
-  const geometry = useMemo(makeFoldedSheet, []);
+  const geometry = useMemo(() => makeFoldedSheet(), []);
   useEffect(() => () => { geometry.leaf.dispose(); geometry.veins.dispose(); }, [geometry]);
   useFrame((_, delta) => {
     if (!active || reducedMotion) return;

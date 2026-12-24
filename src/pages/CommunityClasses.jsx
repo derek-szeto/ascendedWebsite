@@ -146,7 +146,6 @@ export default function CommunityClasses() {
       <section className={styles.bring} id="what-to-bring" aria-labelledby="what-to-bring-title">
         <div className={`${styles.sectionInner} ${styles.bringInner}`}>
           <div className={styles.sectionHeader}>
-            <span>Before your first class</span>
             <h2 id="what-to-bring-title">What do I need <em>to bring?</em></h2>
           </div>
           <ul className={styles.bringList}>
